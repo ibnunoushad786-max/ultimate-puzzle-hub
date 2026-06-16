@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10-in-1 Ultimate Puzzle Hub</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-color: #1e293b;
+            --accent-color: #6366f1;
+            --match-color: #10b981;
+            --text-color: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+            margin-bottom: 10px;
+        }
+
+        /* Main Menu */
+        .menu-screen {
+            background: var(--panel-color);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-gap: 12px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 500px) {
+            .menu-grid { grid-template-columns: 1fr; }
+        }
+
+        .menu-btn {
+            background: #334155;
+            color: white;
+            border: 1px solid #475569;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .menu-btn:hover {
+            background: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        /* Game Containers */
+        .game-container {
+            display: none;
+            background: var(--panel-color);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+            max-width: 550px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Short Rules Section Styling */
+        .how-to-play {
+            background: rgba(15, 23, 42, 0.6);
+            border-left: 4px solid var(--accent-color);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-bottom: 18px;
+            text-align: left;
+            max-width: 90%;
+            line-height: 1.4;
+        }
+        .how-to-play strong {
+            color: white;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .back-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            z-index: 5;
+        }
+
+        .mode-select, .word-input {
+            padding: 10px;
+            margin-bottom: 15px;
+            background: #0f172a;
+            color: white;
+            border-radius: 5px;
+            border: 1px solid #475569;
+            font-size: 16px;
+        }
+
+        .action-btn {
+            background: var(--match-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: #0f172a;
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+
+        /* UNIVERSAL NEON POPUP OVERLAY */
+        .global-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.96);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            padding: 20px;
+            animation: fadeInOverlay 0.25s ease-out forwards;
+        }
+        @keyframes fadeInOverlay {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .overlay-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .overlay-title.win-style { color: #38bdf8; text-shadow: 0 0 10px #0284c7, 0 0 20px #38bdf8; }
+        .overlay-title.lose-style { color: #f43f5e; text-shadow: 0 0 10px #e11d48, 0 0 20px #f43f5e; }
+        .overlay-title.neutral-style { color: #eab308; text-shadow: 0 0 10px #ca8a04, 0 0 20px #eab308; }
+        .overlay-wishes { font-size: 15px; color: #cbd5e1; margin-bottom: 25px; font-style: italic; max-width: 90%; line-height: 1.4; text-align: center;}
+        .overlay-btn { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; border: none; padding: 12px 30px; font-size: 16px; font-weight: bold; border-radius: 25px; cursor: pointer; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4); transition: all 0.2s; }
+        .overlay-btn:hover { transform: scale(1.05); box-shadow: 0 6px 16px rgba(99, 102, 241, 0.6); }
+
+        /* GAME STYLES */
+        /* G1: Sliding */
+        .num-board { display: grid; grid-template-columns: repeat(3, 70px); grid-gap: 5px; margin: 15px auto; }
+        .num-tile { width: 70px; height: 70px; background: #334155; color: white; font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; }
+        .num-tile.empty { background: transparent; cursor: default; }
+
+        /* G3: Matching */
+        .match-board { display: grid; grid-template-columns: repeat(6, 65px); grid-gap: 6px; margin-top: 15px; }
+        .card { width: 65px; height: 65px; background-color: #334155; color: transparent; font-size: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 6px; border: 1px solid #475569; }
+        .card.flipped { background-color: #312e81; color: white; }
+        .card.matched { background-color: var(--match-color); color: white; cursor: default; }
+
+        /* G4: Tic-Tac-Toe Neon Theme */
+        .ttt-wrapper { background: linear-gradient(135deg, #2b0b3d 0%, #611155 100%); padding: 15px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
+        .ttt-board { display: grid; grid-template-columns: repeat(3, 85px); grid-gap: 8px; margin: 10px auto; }
+        .ttt-cell { width: 85px; height: 85px; background: #1d0926; font-size: 42px; font-weight: bold; display: flex; align-items: center; justify-content: center; border-radius: 12px; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.2s ease; user-select: none; }
+        .ttt-cell:hover { background: #250d30; }
+        .ttt-cell.x-mark { color: #38bdf8; text-shadow: 0 0 8px #0284c7, 0 0 15px #38bdf8; }
+        .ttt-cell.o-mark { color: #f43f5e; text-shadow: 0 0 8px #e11d48, 0 0 15px #f43f5e; }
+
+        /* G5: RPS */
+        .rps-btn { font-size: 30px; padding: 15px; margin: 10px; cursor: pointer; background: #334155; border: none; border-radius: 5px; }
+
+        /* G9: Simon Says */
+        .simon-grid { display: grid; grid-template-columns: repeat(2, 100px); grid-gap: 10px; margin: 15px; }
+        .simon-btn { width: 100px; height: 100px; border-radius: 10px; opacity: 0.6; cursor: pointer; }
+        .simon-btn:active, .simon-btn.lit { opacity: 1; transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <h1>🧩 10-in-1 Puzzle Game Hub</h1>
+
+    <!-- Main Menu -->
+    <div class="menu-screen" id="menuScreen">
+        <h2>Select a Puzzle to Play</h2>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="openGame(1)">🔢 1. Sliding Number Puzzle</button>
+            <button class="menu-btn" onclick="openGame(2)">🔤 2. Word Scramble</button>
+            <button class="menu-btn" onclick="openGame(3)">🍎 3. Matching Puzzle (30 Boxes)</button>
+            <button class="menu-btn" onclick="openGame(4)">❌ 4. Tic-Tac-Toe (X/O)</button>
+            <button class="menu-btn" onclick="openGame(5)">✊ 5. Rock Paper Scissors</button>
+            <button class="menu-btn" onclick="openGame(6)">🎯 6. Number Guessing</button>
+            <button class="menu-btn" onclick="openGame(7)">🎨 7. Color Match Quiz</button>
+            <button class="menu-btn" onclick="openGame(8)">➕ 8. Speed Math Puzzle</button>
+            <button class="menu-btn" onclick="openGame(9)">💡 9. Memory Sequence</button>
+            <button class="menu-btn" onclick="openGame(10)">🪓 10. Hangman Word Puzzle</button>
+        </div>
+    </div>
+
+    <!-- Game 1 -->
+    <div class="game-container" id="game1">
+        <h2>🔢 Sliding Number Puzzle</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Click tiles adjacent to the empty black square to slide them. Rearrange the layout sequentially from 1 to 8 left-to-right.
+        </div>
+        <div class="num-board" id="numBoard"></div>
+        <div class="global-overlay" id="overlay1"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 2 -->
+    <div class="game-container" id="game2">
+        <h2>🔤 Word Scramble</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Analyze the jumbled letters shown on screen. Unscramble the system layout and enter the correct english word to check your answer.
+        </div>
+        <h3 id="scrambledWord" style="font-size: 32px; color: var(--accent-color); letter-spacing: 5px;"></h3>
+        <input type="text" id="wordGuess" class="word-input" placeholder="Type your guess here">
+        <button class="action-btn" onclick="checkWordGuess()">Check Answer</button>
+        <div class="global-overlay" id="overlay2"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 3 -->
+    <div class="game-container" id="game3">
+        <h2>🍎 Matching Puzzle (30 Boxes)</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Click boxes to reveal fruits. Match identical items to claim score blocks. Clear the grid against an AI script or a local opponent!
+        </div>
+        <select id="gameMode" class="mode-select" onchange="initMatchGame()">
+            <option value="vsComp">1 vs Computer</option>
+            <option value="vsPlayer">1 vs 1 Mode</option>
+        </select>
+        <div class="scoreboard">
+            <div id="p1Score">P1: 0 Pts</div>
+            <div id="turnInfo" style="color:var(--accent-color)">P1 Turn</div>
+            <div id="p2Score">Comp: 0 Pts</div>
+        </div>
+        <div class="match-board" id="matchBoard"></div>
+        <div class="global-overlay" id="overlay3"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 4 -->
+    <div class="game-container" id="game4">
+        <h2>❌ Tic-Tac-Toe</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Click on cells to claim tiles. Align three markers horizontally, vertically, or diagonally to outsmart the system AI or a friend.
+        </div>
+        <select id="tttMode" class="mode-select" onchange="initTTT()">
+            <option value="vsComp">vs Computer</option>
+            <option value="vsPlayer">vs Friend</option>
+        </select>
+        <div class="ttt-wrapper">
+            <div class="ttt-board" id="tttBoard"></div>
+        </div>
+        <div class="global-overlay" id="overlay4"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 5 -->
+    <div class="game-container" id="game5">
+        <h2>✊ Rock Paper Scissors</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Select Rock, Paper, or Scissors. Rock breaks Scissors, Scissors cuts Paper, and Paper wraps around Rock. Defeat the CPU algorithm.
+        </div>
+        <div>
+            <button class="rps-btn" onclick="playRPS('✊')">✊</button>
+            <button class="rps-btn" onclick="playRPS('✋')">✋</button>
+            <button class="rps-btn" onclick="playRPS('✌️')">✌️</button>
+        </div>
+        <h3 id="rpsResult" style="margin-top: 15px; color: var(--accent-color);">Make a move!</h3>
+        <div class="global-overlay" id="overlay5"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 6 -->
+    <div class="game-container" id="game6">
+        <h2>🎯 Number Guessing</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Submit an estimation value from 1 to 50. Read the tracking indicators (Too High/Too Low) to home in on the hidden engine variable.
+        </div>
+        <input type="number" id="numGuessInput" class="word-input" placeholder="1 - 50">
+        <button class="action-btn" onclick="checkNumGuess()">Guess</button>
+        <h4 id="guessHint" style="color:var(--accent-color); margin-top:10px;"></h4>
+        <div class="global-overlay" id="overlay6"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 7 -->
+    <div class="game-container" id="game7">
+        <h2>🎨 Color Match Quiz</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Fast verification processing! Select YES if the structural text value matches the exact neon ink color it is painted with; else select NO.
+        </div>
+        <h1 id="colorWord" style="font-size: 40px; margin: 15px;">RED</h1>
+        <button class="action-btn" style="background:#10b981; margin:5px;" onclick="answerColorMatch(true)">Yes</button>
+        <button class="action-btn" style="background:#ef4444; margin:5px;" onclick="answerColorMatch(false)">No</button>
+        <h3 id="colorScoreDisplay" style="margin-top:15px;">Score: 0</h3>
+        <div class="global-overlay" id="overlay7"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 8 -->
+    <div class="game-container" id="game8">
+        <h2>➕ Speed Math Puzzle</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Compute the displayed equation and enter the correct total. Build your calculation streak without committing a syntax processing fault!
+        </div>
+        <h2 id="mathQuestion" style="font-size: 36px; margin:15px;">5 + 3 = ?</h2>
+        <input type="number" id="mathAnswer" class="word-input" placeholder="Your Answer">
+        <button class="action-btn" onclick="checkMathAnswer()">Submit</button>
+        <h3 id="mathScoreDisplay" style="margin-top:15px;">Score: 0</h3>
+        <div class="global-overlay" id="overlay8"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 9 -->
+    <div class="game-container" id="game9">
+        <h2>💡 Memory Sequence</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Click Start, then track the glowing panels. Repeat the identical lighting pattern array in sequence order. The chain expands each round.
+        </div>
+        <div class="simon-grid">
+            <div class="simon-btn" id="s0" style="background:#ef4444;" onclick="simonClick(0)"></div>
+            <div class="simon-btn" id="s1" style="background:#3b82f6;" onclick="simonClick(1)"></div>
+            <div class="simon-btn" id="s2" style="background:#10b981;" onclick="simonClick(2)"></div>
+            <div class="simon-btn" id="s3" style="background:#eab308;" onclick="simonClick(3)"></div>
+        </div>
+        <button class="action-btn" onclick="startSimon()">Start Game</button>
+        <div class="global-overlay" id="overlay9"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <!-- Game 10 -->
+    <div class="game-container" id="game10">
+        <h2>🪓 Hangman Word Puzzle</h2>
+        <div class="how-to-play">
+            <strong>How to Play:</strong> Click letters to reconstruct the structural hidden layout word. Every structural mismatch costs 1 life. Save the string matrix before running out!
+        </div>
+        <h2 id="hangmanDisplay" style="letter-spacing: 10px; margin:15px;">_ _ _ _</h2>
+        <div id="hangmanLetters" style="display:flex; flex-wrap:wrap; gap:5px; justify-content:center;"></div>
+        <h4 id="hangmanLives" style="color:#ef4444; margin-top:10px;">Lives: 5</h4>
+        <div class="global-overlay" id="overlay10"></div>
+        <button class="back-btn" onclick="goBack()">Back to Menu</button>
+    </div>
+
+    <script>
+        // UNIVERSAL POPUP CONTROLLER ENGINE
+        function launchOverlay(gameId, titleText, styleClass, wishesText, retryFunctionName) {
+            const overlay = document.getElementById('overlay' + gameId);
+            overlay.innerHTML = `
+                <div class="overlay-title ${styleClass}">${titleText}</div>
+                <div class="overlay-wishes">${wishesText}</div>
+                <button class="overlay-btn" onclick="${retryFunctionName}">Play Again</button>
+            `;
+            overlay.style.display = 'flex';
+        }
+
+        function closeOverlay(gameId) {
+            const overlay = document.getElementById('overlay' + gameId);
+            if(overlay) overlay.style.display = 'none';
+        }
+
+        function openGame(id) {
+            document.getElementById('menuScreen').style.display = 'none';
+            for(let i=1; i<=10; i++) {
+                document.getElementById('game'+i).style.display = 'none';
+                closeOverlay(i);
+            }
+            document.getElementById('game'+id).style.display = 'flex';
+            if(id===1) initNumberGame(); if(id===2) initWordGame(); if(id===3) initMatchGame();
+            if(id===4) initTTT(); if(id===6) initNumGuess(); if(id===7) initColorMatch();
+            if(id===8) initMathGame(); if(id===10) initHangman();
+        }
+
+        function goBack() {
+            for(let i=1; i<=10; i++) document.getElementById('game'+i).style.display = 'none';
+            document.getElementById('menuScreen').style.display = 'block';
+        }
+
+        // G1 LOGIC
+        let numLayout = [1,2,3,4,5,6,7,8,""];
+        function initNumberGame() {
+            closeOverlay(1);
+            const nb = document.getElementById('numBoard'); nb.innerHTML = '';
+            numLayout.sort(() => 0.5 - Math.random());
+            numLayout.forEach((val, i) => {
+                let t = document.createElement('div'); t.className = 'num-tile'+(val===""?" empty":"");
+                t.innerText = val; t.onclick = () => {
+                    let ei = numLayout.indexOf("");
+                    if([i-1, i+1, i-3, i+3].includes(ei)) {
+                        numLayout[ei] = numLayout[i]; numLayout[i] = "";
+                        rebuildNumberBoard();
+                    }
+                }; nb.appendChild(t);
+            });
+        }
+        function rebuildNumberBoard() {
+            const nb = document.getElementById('numBoard');
+            Array.from(nb.children).forEach((tile, i) => {
+                let val = numLayout[i];
+                tile.innerText = val;
+                tile.className = 'num-tile'+(val===""?" empty":"");
+            });
+            if(numLayout.slice(0,8).join(",") === "1,2,3,4,5,6,7,8") {
+                launchOverlay(1, "Puzzle Solved!", "win-style", "Fantastic spatial alignment! Masterclass processing.", "initNumberGame()");
+            }
+        }
+
+        // G2 LOGIC
+        const words = ["HTML", "JAVASCRIPT", "CODE", "MOBILE", "COMPUTER", "PUZZLE", "WEBSITE"];
+        let curWord = "";
+        function initWordGame() {
+            closeOverlay(2);
+            document.getElementById('wordGuess').value = "";
+            curWord = words[Math.floor(Math.random()*words.length)];
+            document.getElementById('scrambledWord').innerText = curWord.split('').sort(()=>0.5-Math.random()).join('');
+        }
+        function checkWordGuess() {
+            if(document.getElementById('wordGuess').value.toUpperCase().trim() === curWord) {
+                launchOverlay(2, "Correct Word!", "win-style", `Unscrambled successfully! The answer was indeed <b>${curWord}</b>.`, "initWordGame()");
+            } else {
+                launchOverlay(2, "Incorrect!", "lose-style", "That layout didn't form the exact hidden string. Try again!", "initWordGame()");
+            }
+        }
+
+        // G3 LOGIC
+        const mItems = ['🍎','🍎','🍌','🍌','🍇','🍇','🍓','🍓','🍒','🍒','🥭','🥭','🍉','🍉','🍍','🍍','🥑','🥑','🥦','🥦','🥕','🥕','🌽','🌽','🌶️','🌶️','🍩','🍩','🍕','🍕'];
+        let mCh = [], mChId = [], mWon = [], mP1=0, mP2=0, mTurn=1, mBot=false;
+        function initMatchGame() {
+            closeOverlay(3);
+            mP1=0; mP2=0; mTurn=1; mWon=[]; mCh=[]; mChId=[];
+            document.getElementById('p1Score').innerText = "P1: 0 Pts";
+            let mode = document.getElementById('gameMode').value;
+            document.getElementById('p2Score').innerText = mode==='vsComp' ? "Comp: 0 Pts":"P2: 0 Pts";
+            document.getElementById('turnInfo').innerText = "Player 1 Turn";
+            const mb = document.getElementById('matchBoard'); mb.innerHTML = '';
+            mItems.sort(() => 0.5 - Math.random());
+            for(let i=0; i<30; i++) {
+                let c = document.createElement('div'); c.className = 'card'; c.setAttribute('data-id', i);
+                c.onclick = function() {
+                    if(mBot || mChId.includes(i) || this.classList.contains('matched') || mCh.length===2) return;
+                    if(mode==='vsComp' && mTurn===2) return;
+                    this.innerText = mItems[i]; this.classList.add('flipped');
+                    mCh.push(mItems[i]); mChId.push(i);
+                    if(mCh.length===2) setTimeout(checkM, 600);
+                }; mb.appendChild(c);
+            }
+        }
+        function checkM() {
+            let cards = document.querySelectorAll('.match-board .card'), id1=mChId[0], id2=mChId[1], mode=document.getElementById('gameMode').value;
+            if(mCh[0]===mCh[1]) { cards[id1].classList.add('matched'); cards[id2].classList.add('matched'); mWon.push(mCh); if(mTurn===1) mP1+=10; else mP2+=10; }
+            else { cards[id1].innerText=''; cards[id2].innerText=''; cards[id1].classList.remove('flipped'); cards[id2].classList.remove('flipped'); mTurn = mTurn===1?2:1; }
+            mCh=[]; mChId=[]; document.getElementById('p1Score').innerText=`P1: ${mP1} Pts`; document.getElementById('p2Score').innerText=mode==='vsComp'?`Comp: ${mP2} Pts`:`P2: ${mP2} Pts`;
+            document.getElementById('turnInfo').innerText = mTurn === 1 ? "Player 1 Turn" : (mode === 'vsComp' ? "Comp Turn" : "Player 2 Turn");
+            
+            if(mWon.length===15) {
+                if(mode==='vsComp') {
+                    if(mP1 > mP2) launchOverlay(3, "You Defeated AI!", "win-style", `Spectacular memory engine! Final Score: ${mP1} vs ${mP2}.`, "initMatchGame()");
+                    else if(mP2 > mP1) launchOverlay(3, "AI Has Won!", "lose-style", `The computer out-matched you. Final Score: ${mP1} vs ${mP2}.`, "initMatchGame()");
+                    else launchOverlay(3, "Even Split Tie!", "neutral-style", "Perfect mirroring of logic. Complete draw.", "initMatchGame()");
+                } else {
+                    let winnerStr = mP1 > mP2 ? "Player 1 Wins!" : (mP2 > mP1 ? "Player 2 Wins!" : "It's a Tie!");
+                    let layoutStyle = mP1 === mP2 ? "neutral-style" : "win-style";
+                    launchOverlay(3, winnerStr, layoutStyle, `The matching run is finished. Board completely cleared!`, "initMatchGame()");
+                }
+            } else if(mode==='vsComp' && mTurn===2) {
+                mBot=true; setTimeout(() => {
+                    let av = Array.from(document.querySelectorAll('.match-board .card:not(.matched):not(.flipped)'));
+                    if(av.length===0) return;
+                    let c1 = av[Math.floor(Math.random()*av.length)]; c1.innerText = mItems[c1.getAttribute('data-id')]; c1.classList.add('flipped'); mCh.push(mItems[c1.getAttribute('data-id')]); mChId.push(parseInt(c1.getAttribute('data-id')));
+                    setTimeout(() => {
+                        let av2 = Array.from(document.querySelectorAll('.match-board .card:not(.matched):not(.flipped)'));
+                        if(av2.length===0) return;
+                        let c2 = av2[Math.floor(Math.random()*av2.length)]; c2.innerText = mItems[c2.getAttribute('data-id')]; c2.classList.add('flipped'); mCh.push(mItems[c2.getAttribute('data-id')]); mChId.push(parseInt(c2.getAttribute('data-id')));
+                        mBot=false; setTimeout(checkM, 600);
+                    }, 600);
+                }, 600);
+            }
+        }
+
+        // G4 LOGIC
+        let tttState = ["","","","","","","","",""], tttTurn = "X";
+        function initTTT() {
+            closeOverlay(4);
+            tttState = ["","","","","","","","",""]; tttTurn = "X";
+            let tb = document.getElementById('tttBoard'); tb.innerHTML = '';
+            for(let i=0; i<9; i++) {
+                let cell = document.createElement('div'); cell.className = 'ttt-cell';
+                cell.onclick = () => {
+                    if(tttState[i]!=="" || checkTTTWin() || isTTTBoardFull()) return;
+                    tttState[i] = tttTurn; cell.innerText = tttTurn;
+                    cell.classList.add(tttTurn === "X" ? "x-mark" : "o-mark");
+                    
+                    if(checkTTTWin()) { launchOverlay(4, `${tttTurn} IS THE WINNER!`, tttTurn==="X"?"win-style":"lose-style", "Incredible gameplay! Victory achieved.", "initTTT()"); return; }
+                    if(isTTTBoardFull()) { launchOverlay(4, "DRAW GAME!", "neutral-style", "Grid deadlock! Strategic symmetry across the nexus.", "initTTT()"); return; }
+                    
+                    tttTurn = tttTurn==="X"?"O":"X";
+                    if(document.getElementById('tttMode').value==='vsComp' && tttTurn==="O") {
+                        let empty = tttState.map((v,idx)=>v===""?idx:null).filter(v=>v!==null);
+                        if(empty.length>0) { 
+                            let choice = empty[Math.floor(Math.random()*empty.length)]; 
+                            tttState[choice]="O"; 
+                            let compCell = document.querySelectorAll('.ttt-cell')[choice];
+                            compCell.innerText="O"; compCell.classList.add("o-mark");
+                            if(checkTTTWin()) { launchOverlay(4, "O IS THE WINNER!", "lose-style", "AI computed an unbreakable alignment sequence.", "initTTT()"); return; }
+                            if(isTTTBoardFull()) { launchOverlay(4, "DRAW GAME!", "neutral-style", "Grid deadlock! Strategic symmetry across the nexus.", "initTTT()"); return; }
+                            tttTurn="X"; 
+                        }
+                    }
+                }; tb.appendChild(cell);
+            }
+        }
+        function checkTTTWin() {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return wins.some(p => tttState[p[0]]!=="" && tttState[p[0]]===tttState[p[1]] && tttState[p[0]]===tttState[p[2]]);
+        }
+        function isTTTBoardFull() { return tttState.every(c => c !== ""); }
+
+        // G5 LOGIC
+        function playRPS(p) {
+            closeOverlay(5);
+            let opts = ['✊','✋','✌️'], c = opts[Math.floor(Math.random()*3)], r="";
+            document.getElementById('rpsResult').innerText = `You: ${p} vs Comp: ${c}`;
+            if(p===c) launchOverlay(5, "TIE DISPATCH!", "neutral-style", `Both chose ${p}. A conceptual stalemate mirror!`, "closeOverlay(5)");
+            else if((p==='✊'&&c==='✌️')||(p==='✋'&&c==='✊')||(p==='✌️'&&c==='✋')) {
+                launchOverlay(5, "VICTORY ACHIEVED!", "win-style", `${p} breaks through computer's ${c}. Splendid tactical reflex.`, "closeOverlay(5)");
+            } else {
+                launchOverlay(5, "DEFEAT DISPATCH!", "lose-style", `Computer's ${c} countered your ${p}. System dominance.`, "closeOverlay(5)");
+            }
+        }
+
+        // G6 LOGIC
+        let secretNum = 0;
+        function initNumGuess() { closeOverlay(6); secretNum = Math.floor(Math.random()*50)+1; document.getElementById('guessHint').innerText=""; document.getElementById('numGuessInput').value="";}
+        function checkNumGuess() {
+            let g = parseInt(document.getElementById('numGuessInput').value);
+            let h = document.getElementById('guessHint');
+            if(g===secretNum) {
+                launchOverlay(6, "TARGET ACQUIRED!", "win-style", `Phenomenal intuition. The exact frequency was <b>${secretNum}</b>!`, "initNumGuess()");
+            } else if(g>secretNum) h.innerText = "Too High! Try a lower sequence value.";
+            else h.innerText = "Too Low! Try a higher sequence value.";
+        }
+
+        // G7 LOGIC
+        const colors = ["RED", "BLUE", "GREEN", "YELLOW"];
+        let cWord="", cColor="", cScore=0;
+        function initColorMatch() { closeOverlay(7); cWord = colors[Math.floor(Math.random()*colors.length)]; cColor = colors[Math.floor(Math.random()*colors.length)]; let display = document.getElementById('colorWord'); display.innerText = cWord; display.style.color = cColor.toLowerCase(); }
+        function answerColorMatch(ans) {
+            if(ans === (cWord === cColor)) {
+                cScore++; document.getElementById('colorScoreDisplay').innerText = "Score: " + cScore; initColorMatch();
+            } else {
+                let fs = cScore; cScore = 0; document.getElementById('colorScoreDisplay').innerText = "Score: 0";
+                launchOverlay(7, "COGNITIVE OVERLOAD!", "lose-style", `Font color processing conflict. You scored <b>${fs}</b> successful responses before stalling.`, "initColorMatch()");
+            }
+        }
+
+        // G8 LOGIC
+        let mAns = 0, mScore=0;
+        function initMathGame() { closeOverlay(8); let n1 = Math.floor(Math.random()*15)+1, n2 = Math.floor(Math.random()*15)+1; document.getElementById('mathQuestion').innerText = `${n1} + ${n2} = ?`; mAns = n1+n2; }
+        function checkMathAnswer() {
+            if(parseInt(document.getElementById('mathAnswer').value) === mAns) {
+                mScore++; document.getElementById('mathScoreDisplay').innerText = "Score: " + mScore; document.getElementById('mathAnswer').value=""; initMathGame();
+            } else {
+                let fs = mScore; mScore = 0; document.getElementById('mathScoreDisplay').innerText = "Score: 0"; document.getElementById('mathAnswer').value="";
+                launchOverlay(8, "CALCULATION FAULT!", "lose-style", `Mathematical processing vector offline. Your ultimate run reached <b>${fs}</b> calculations!`, "initMathGame()");
+            }
+        }
+
+        // G9 LOGIC
+        let sSeq = [], sUser = [];
+        function startSimon() { closeOverlay(9); sSeq = []; nextSimonRound(); }
+        function nextSimonRound() {
+            sUser = []; sSeq.push(Math.floor(Math.random()*4));
+            sSeq.forEach((val, i) => {
+                setTimeout(() => {
+                    let btn = document.getElementById('s'+val); btn.classList.add('lit');
+                    setTimeout(() => btn.classList.remove('lit'), 400);
+                }, (i + 1) * 600);
+            });
+        }
+        function simonClick(id) {
+            if(sSeq.length === 0) return;
+            sUser.push(id);
+            if(sUser[sUser.length-1] !== sSeq[sUser.length-1]) {
+                let levels = sSeq.length - 1; sSeq=[];
+                launchOverlay(9, "SEQUENCE BROKEN!", "lose-style", `Synaptic tracking disrupted at level chain <b>${levels}</b>.`, "startSimon()");
+                return;
+            }
+            if(sUser.length === sSeq.length) { setTimeout(nextSimonRound, 800); }
+        }
+
+        // G10 LOGIC
+        let hWord = "", hGuessed = [], hLives = 5;
+        function initHangman() {
+            closeOverlay(10);
+            let hWords = ["APPLE", "BANANA", "ORANGE", "CHERRY", "GITHUB", "GOOGLE"];
+            hWord = hWords[Math.floor(Math.random()*hWords.length)]; hGuessed = Array(hWord.length).fill("_"); hLives = 5;
+            document.getElementById('hangmanLives').innerText = "Lives: " + hLives;
+            document.getElementById('hangmanDisplay').innerText = hGuessed.join(" ");
+            let lets = document.getElementById('hangmanLetters'); lets.innerHTML = '';
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(l => {
+                let b = document.createElement('button'); b.innerText = l; b.style.padding="5px 10px";
+                b.onclick = () => {
+                    b.disabled = true;
+                    if(hWord.includes(l)) {
+                        hWord.split("").forEach((letter, idx) => { if(letter===l) hGuessed[idx]=l; });
+                        document.getElementById('hangmanDisplay').innerText = hGuessed.join(" ");
+                        if(!hGuessed.includes("_")) { launchOverlay(10, "WORD ESCAPED!", "win-style", `Brilliant dictionary matrix match! The array word was <b>${hWord}</b>.`, "initHangman()"); }
+                    } else {
+                        hLives--; document.getElementById('hangmanLives').innerText = "Lives: " + hLives;
+                        if(hLives===0) { launchOverlay(10, "CORE RECONSTRUCT FAILED!", "lose-style", `All structural lines severed! The targeted layout was <b>${hWord}</b>.`, "initHangman()"); }
+                    }
+                }; lets.appendChild(b);
+            });
+        }
+    </script>
+</body>
+</html>
